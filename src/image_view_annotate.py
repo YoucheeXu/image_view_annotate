@@ -52,7 +52,7 @@ class App(tkWin):
         self._timer: str = ""
 
     # FIXME: the order is not responding with the windows file order
-    def _traverse_imgs(self, imagepath: str):
+    def _traverse_images(self, imagepath: str):
         po(f"file: {imagepath}")
         if len(self._image_list) > 0:
             self._image_list.clear()
@@ -137,36 +137,28 @@ class App(tkWin):
         assert self._image_panel and self._statusbar
         # Get number of pixel horizontally and vertically.
         image_height, image_width = cast(tuple[int, int], image.shape[:2])
-        po("img:", image_width, image_height)
-        po("win w:", self._ww, ", win h:", self._hh)
-        po(
-            "panel x:",
-            self._image_panel.control.winfo_x(),
-            ", panel y:",
-            self._image_panel.control.winfo_y(),
-        )
-        po(
-            "statusbar x:",
-            self._statusbar.winfo_x(),
-            ", statusbar y:",
-            self._statusbar.winfo_y(),
-        )
+        po(f"image: {image_width} * {image_height}")
+        po(f"win w: {self._ww} * {self._hh}")
+        po(f"panel x: {self._image_panel.control.winfo_x()}, " \
+            f"y: {self._image_panel.control.winfo_y()}")
+        po(f"statusbar x: {self._statusbar.winfo_x()}, " \
+            f"y: {self._statusbar.winfo_y()}")
         self._win.update()
         fram_width = self._image_panel.control.winfo_width()
         # fram_height = self._window_height - self._imgPanel.winfo_y() - 20
         fram_height = self._statusbar.winfo_y() - \
             self._image_panel.control.winfo_y()
-        po("panel:", fram_width, fram_height)
+        po(f"panel: {fram_width} * {fram_height}")
         ratio_width = image_width / fram_width
         ratio_height = image_height / fram_height
-        po("ratio:", ratio_width, ratio_height)
+        po(f"ratio: {ratio_width}, {ratio_height}")
         ratio_image = image_height / image_width
-        po("ratio of Image:", ratio_image)
+        po(f"ratio of Image: {ratio_image}")
         scale = 1 / max(ratio_width, ratio_height)
-        po("scale:", scale)
+        po(f"scale: {scale}")
         new_width = image_width * scale * factor
         new_height = new_width * ratio_image * factor
-        po("new:", new_width, new_height)
+        po(f"new: {new_width} * {new_height}")
 
         # display_width = self._img_panel.winfo_width()
         # pv(display_width)
@@ -224,7 +216,7 @@ class App(tkWin):
         match idmsg:
             case "btnOpnImg":
                 image_path = self._open_image()
-                self._traverse_imgs(image_path)
+                self._traverse_images(image_path)
                 self._image = self._read_image(image_path)
             case "btnRnmImg":
                 image_path = self._rename_image()
@@ -253,9 +245,14 @@ class App(tkWin):
                         self._image = cv2u.rotate_image(self._image, -90)
                 else:
                     return
-            case "bntDelImg":
+            case "btnDelImg":
                 image_path = self._delete_image()
                 self._image = self._read_image(image_path)
+            case "btnRefresh":
+                image_path = self._image_list[self._idx]
+                self._traverse_images(image_path)
+                self._statusbar.set_label("index", f"{self._idx+1} of {len(self._image_list)}",
+                    "right")
             case "WindowResize":
                 pass
             case "KeyPress":

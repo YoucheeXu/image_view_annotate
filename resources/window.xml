@@ -6,7 +6,8 @@
 		<ImageButton id="btnPrvImg" tooltip="Previous Image" image="icons8-previous-16.png" layout="pack" pack="{'side':'left','padx':2,'pady':2}"/>
 		<ImageButton id="btnRotClkwis" tooltip="Rotate Clockwise" image="icons8-rotate-right-16.png" layout="pack" pack="{'side':'left','padx':2,'pady':2}"/>
 		<ImageButton id="btnRotAticlkwis" tooltip="Rotate Anticlockwise" image="icons8-rotate-left-16.png" layout="pack" pack="{'side':'left','padx':2,'pady':2}"/>
-		<ImageButton id="bntDelImg" tooltip="Delete Image" image="icons8-delete-16.png" layout="pack" pack="{'side':'left','padx':2,'pady':2}"/>
+		<ImageButton id="btnDelImg" tooltip="Delete Image" image="icons8-delete-16.png" layout="pack" pack="{'side':'left','padx':2,'pady':2}"/>
+		<ImageButton id="btnRefresh" tooltip="Refresh" image="icons8-refresh-16.png" layout="pack" pack="{'side':'left','padx':2,'pady':2}"/>
 		<ImageButton id="Exit" tooltip="Exit Application" image="icons8-close-window-16.png" layout="pack" pack="{'side':'left','padx':2,'pady':2}"/>
 	</Toolbar>
 	<ImagePanel id="pnlImage" layout="grid" grid="{'row':1, 'sticky':'ewsn'}" options="{'bg':'white'}"/>
