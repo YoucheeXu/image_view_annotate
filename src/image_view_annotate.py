@@ -1,7 +1,6 @@
 #!/usr/bin/python3
 # -*- coding: UTF-8 -*-
 from __future__ import annotations
-import sys
 import os
 import tkinter.messagebox as tkMessageBox
 from tkinter import filedialog, simpledialog
@@ -14,13 +13,14 @@ import cv2
 # import PIL
 from PIL import Image, ImageSequence
 
-from pyutilities.logit import pv, po
-import pyutilities.cv2_utilities as cv2u
-from pyutilities.tkwin import ImagePanelCtrl, tkWin
-from pyutilities.utilities import legal_name
+from pyutilities_simple.logit import pv, po
+# import src.cv2_utilities as cv2u
+from src.cv2_utilities import read_image, rotate_image, scale_image, image2photo
+from pygui_simple.tkwin import ImagePanelCtrl, tkWin
+from pyutilities_simple.utilities import legal_name
 
 
-class App(tkWin):
+class ImgViewAnoteApp(tkWin):
 
     def __init__(self, path_: str, xmlfile: str):
         super().__init__(path_, xmlfile)
@@ -178,14 +178,14 @@ class App(tkWin):
 
             match fename.lower():
                 case ".tiff" | ".tif":
-                    image = cv2u.read_image(image_path, cv2.IMREAD_COLOR)
+                    image = read_image(image_path, cv2.IMREAD_COLOR)
                 case ".gif":
                     images = Image.open(image_path)
                     image = [cv2.cvtColor(np.asarray(frame), cv2.COLOR_RGB2BGR) for frame in \
                         ImageSequence.Iterator(images)]
                 case _:
                     # load the image from disk
-                    image = cv2u.read_image(image_path)
+                    image = read_image(image_path)
 
             return image
         return None
@@ -231,18 +231,18 @@ class App(tkWin):
                 if self._image is not None:
                     if isinstance(self._image, list):
                         for i in range(len(self._image)):
-                            self._image[i] = cv2u.rotate_image(self._image[i], -90)
+                            self._image[i] = rotate_image(self._image[i], -90)
                     else:
-                        self._image = cv2u.rotate_image(self._image, -90)
+                        self._image = rotate_image(self._image, -90)
                 else:
                     return
             case "btnRotAticlkwis":
                 if self._image is not None:
                     if isinstance(self._image, list):
                         for i in range(len(self._image)):
-                            self._image[i] = cv2u.rotate_image(self._image[i], 90)
+                            self._image[i] = rotate_image(self._image[i], 90)
                     else:
-                        self._image = cv2u.rotate_image(self._image, -90)
+                        self._image = rotate_image(self._image, -90)
                 else:
                     return
             case "btnDelImg":
@@ -272,31 +272,16 @@ class App(tkWin):
                     next_index = (index + 1) % len(frames)
                     # image = self._scale_image(frame)
                     new_width, new_height = self._calc_sacle(frame)
-                    image = cv2u.scale_image(frame, new_width, new_height, cv2.INTER_CUBIC)
+                    image = scale_image(frame, new_width, new_height, cv2.INTER_CUBIC)
+                    image = image2photo(image)
                     self._image_panel.display_image(image)
                     self._timer = self.win.after(50, update_frame, frames, next_index)
                 update_frame(self._image, 0)
             else:
                 # image = self._scale_image(self._image)
                 new_width, new_height = self._calc_sacle(self._image)
-                image = cv2u.scale_image(self._image, new_width, new_height, cv2.INTER_CUBIC)
+                image = scale_image(self._image, new_width, new_height, cv2.INTER_CUBIC)
+                image = image2photo(image)
                 self._image_panel.display_image(image)
 
         return True
-
-
-def main():
-    file_path = os.path.dirname(os.path.abspath(__file__))
-    if getattr(sys, "frozen", False):
-        file_path = os.path.dirname(os.path.abspath(sys.executable))
-    proj_path = os.path.join(file_path, "..")
-    win_xml = os.path.join(proj_path, "resources", "window.xml")
-    my_app = App(proj_path, win_xml)
-
-    # kick off the app
-    my_app.go()
-
-
-if __name__ == "__main__":
-    # execute only if run as a script
-    main()
