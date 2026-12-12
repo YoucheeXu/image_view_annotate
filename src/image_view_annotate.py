@@ -96,21 +96,20 @@ class ImgViewAnoteApp(tkWin):
         new_name = simpledialog.askstring(
             title="Rename " + name, prompt="rename to ", initialvalue=init_val
         )
-        if new_name is not None:
-            if len(new_name) > 0:
-                new_name2 = legal_name(new_name)
-                if len(new_name2) == len(new_name):
-                    new_name = os.path.join(path, new_name + ext)
-                    try:
-                        os.rename(image_name, new_name)
-                    except FileExistsError as e:
-                        print(e)
-                        return ""
-                    po(image_name + " is be renamed to " + new_name)
-                    self._image_list[self._idx] = new_name
-                    return new_name
-                else:
-                    _ = self.show_err("Error", f"File name '{new_name}' illegal")
+        if new_name:
+            new_name2 = legal_name(new_name)
+            if len(new_name2) == len(new_name):
+                new_name = os.path.join(path, new_name + ext)
+                try:
+                    os.rename(image_name, new_name)
+                except FileExistsError as e:
+                    print(e)
+                    return ""
+                po(image_name + " is be renamed to " + new_name)
+                self._image_list[self._idx] = new_name
+                return new_name
+            else:
+                _ = self.show_err("Error", f"File name '{new_name}' illegal")
         return ""
 
     def _delete_image(self):
