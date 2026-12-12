@@ -1,10 +1,11 @@
 #!/usr/bin/python3
 # -*- coding: UTF-8 -*-
-import sys
 import os
+import sys
 
 # from pyutilities_simple.logit import pv, po, pe
 from src.image_view_annotate import ImgViewAnoteApp
+
 
 def main():
     proj_path = os.path.dirname(os.path.abspath(__file__))

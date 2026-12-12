@@ -9,6 +9,53 @@ import cv2
 # import PIL
 from PIL import Image, ImageTk
 
+def exif_transpose(image):
+	if not image:
+		return image
+	exif_orientation_tag = 274
+	# Check for EXIF data (only present on some files)
+	if hasattr(image, "_getexif") and isinstance(image._getexif(), dict) and exif_orientation_tag in image._getexif():
+		exif_data = image._getexif()
+		orientation = exif_data[exif_orientation_tag]
+	# Handle EXIF Orientation
+	if orientation == 1:
+		# Normal image - nothing to do!
+		pass
+	elif orientation == 2:
+		# Mirrored left to right
+		image = image.transpose(PIL.Image.FLIP_LEFT_RIGHT)
+	elif orientation == 3:
+		# Rotated 180 degrees
+		image = image.rotate(180)
+	elif orientation == 4:
+		# Mirrored top to bottom
+		image = image.rotate(180).transpose(PIL.Image.FLIP_LEFT_RIGHT)
+	elif orientation == 5:
+		# Mirrored along top-left diagonal
+		image = image.rotate(-90, expand=True).transpose(PIL.Image.FLIP_LEFT_RIGHT)
+	elif orientation == 6:
+		# Rotated 90 degrees
+		image = image.rotate(-90, expand=True)
+	elif orientation == 7:
+		# Mirrored along top-right diagonal
+		image = image.rotate(90, expand=True).transpose(PIL.Image.FLIP_LEFT_RIGHT)
+	elif orientation == 8:
+		# Rotated 270 degrees
+		image = image.rotate(90, expand=True)
+	return image
+
+def load_image_file(fname: str, mode: str = 'RGB'):
+	# Load the image with PIL
+	image = PIL.Image.open(fname)
+	if hasattr(PIL.ImageOps, 'exif_transpose'):
+		# Very recent versions of PIL can do exit transpose internally
+		image = PIL.ImageOps.exif_transpose(image)
+	else:
+		# Otherwise, do the exif transpose ourselves
+		image = exif_transpose(image)
+		image = image.convert(mode)
+	return np.array(image)
+
 def show_image(image: cv2.typing.MatLike):
     for line in inspect.getframeinfo(inspect.currentframe().f_back)[3]:
         # print(line)

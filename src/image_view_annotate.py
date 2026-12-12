@@ -1,23 +1,28 @@
 #!/usr/bin/python3
 # -*- coding: UTF-8 -*-
 from __future__ import annotations
+
 import os
 import tkinter.messagebox as tkMessageBox
 from tkinter import filedialog, simpledialog
+
 # import tkinter as tk
-from typing import cast, override, Any
-from idlelib.statusbar import MultiStatusBar
+from typing import cast, override
 
-import numpy as np
 import cv2
-# import PIL
+import numpy as np
 from PIL import Image, ImageSequence
-
-from pyutilities_simple.logit import pv, po
-# import src.cv2_utilities as cv2u
-from src.cv2_utilities import read_image, rotate_image, scale_image, image2photo
-from pygui_simple.tkwin import ImagePanelCtrl, tkWin
+from pygui_simple.tkwin.tkcontrols import (
+    ImageButtonCtrl,  # pyright: ignore[reportUnusedImport]  # noqa: F401
+    ImagePanelCtrl,
+    StatusBarCtrl,
+    ToolbarCtrl,  # pyright: ignore[reportUnusedImport]  # noqa: F401
+)
+from pygui_simple.tkwin.tkwin import tkWin
+from pyutilities_simple.logit import po, pv
 from pyutilities_simple.utilities import legal_name
+
+from src.cv2_utilities import image2photo, read_image, rotate_image, scale_image
 
 
 class ImgViewAnoteApp(tkWin):
@@ -38,7 +43,7 @@ class ImgViewAnoteApp(tkWin):
         self._idx: int = -1
 
         self._image_panel: ImagePanelCtrl = cast(ImagePanelCtrl, self.get_control("pnlImage"))
-        self._statusbar: MultiStatusBar = cast(MultiStatusBar, self.get_control("Statusbar"))
+        self._statusbar: StatusBarCtrl = cast(StatusBarCtrl, self.get_control("Statusbar"))
 
         # windows maximum
         # self._win.state('zoomed')
@@ -50,6 +55,8 @@ class ImgViewAnoteApp(tkWin):
             ".gif"]
 
         self._timer: str = ""
+
+        self.watch_event("KeyPress")
 
     # FIXME: the order is not responding with the windows file order
     def _traverse_images(self, imagepath: str):
@@ -94,7 +101,11 @@ class ImgViewAnoteApp(tkWin):
                 new_name2 = legal_name(new_name)
                 if len(new_name2) == len(new_name):
                     new_name = os.path.join(path, new_name + ext)
-                    os.rename(image_name, new_name)
+                    try:
+                        os.rename(image_name, new_name)
+                    except FileExistsError as e:
+                        print(e)
+                        return ""
                     po(image_name + " is be renamed to " + new_name)
                     self._image_list[self._idx] = new_name
                     return new_name
@@ -139,14 +150,14 @@ class ImgViewAnoteApp(tkWin):
         image_height, image_width = cast(tuple[int, int], image.shape[:2])
         po(f"image: {image_width} * {image_height}")
         po(f"win w: {self._ww} * {self._hh}")
-        po(f"panel x: {self._image_panel.control.winfo_x()}, " \
+        po(f"panel x: {self._image_panel.control.winfo_x()}, " +
             f"y: {self._image_panel.control.winfo_y()}")
-        po(f"statusbar x: {self._statusbar.winfo_x()}, " \
-            f"y: {self._statusbar.winfo_y()}")
+        po(f"statusbar x: {self._statusbar.control.winfo_x()}, " +
+            f"y: {self._statusbar.control.winfo_y()}")
         self._win.update()
         fram_width = self._image_panel.control.winfo_width()
         # fram_height = self._window_height - self._imgPanel.winfo_y() - 20
-        fram_height = self._statusbar.winfo_y() - \
+        fram_height = self._statusbar.control.winfo_y() - \
             self._image_panel.control.winfo_y()
         po(f"panel: {fram_width} * {fram_height}")
         ratio_width = image_width / fram_width
@@ -190,7 +201,7 @@ class ImgViewAnoteApp(tkWin):
             return image
         return None
 
-    def keypress_handler(self, **kwargs: Any):
+    def keypress_handler(self, **kwargs: object) -> object:
         key = cast(str, kwargs["key"])
         match key:
             case "Left":
@@ -212,12 +223,13 @@ class ImgViewAnoteApp(tkWin):
         super().go()
 
     @override
-    def process_message(self, idmsg: str, **kwargs: Any):
+    def process_message(self, idmsg: str, **kwargs: object):
         match idmsg:
             case "btnOpnImg":
                 image_path = self._open_image()
-                self._traverse_images(image_path)
-                self._image = self._read_image(image_path)
+                if image_path:
+                    self._traverse_images(image_path)
+                    self._image = self._read_image(image_path)
             case "btnRnmImg":
                 image_path = self._rename_image()
                 self._image = self._read_image(image_path)
